@@ -1,0 +1,87 @@
+╔══════════════════════════════════════════════════════════════╗
+║        LIDFE 3D API - Build Multi-Arquitetura              ║
+╚══════════════════════════════════════════════════════════════╝
+
+🎯 OBJETIVO
+----------
+Criar imagem Docker que funciona tanto no Mac (ARM64) quanto no 
+servidor VPS (AMD64).
+
+🚀 PASSO A PASSO
+----------------
+
+NO SEU MAC:
+-----------
+
+1. Iniciar Docker Desktop
+   - Abra o Docker Desktop e aguarde inicializar
+
+2. Login no Docker Hub
+   $ docker login
+   (Use: mayacrm como username)
+
+3. Build Multi-Arquitetura
+   $ cd /Users/naive/Downloads/lidfe-main/human-body-3d-api
+   $ ./build-multiarch.sh
+
+   Isso vai:
+   ✅ Compilar aplicação Java
+   ✅ Criar imagem para linux/amd64 (VPS)
+   ✅ Criar imagem para linux/arm64 (Mac M1/M2)
+   ✅ Fazer push para Docker Hub: mayacrm/lidfe-3d-api:latest
+
+   ⏱️ Tempo estimado: 5-10 minutos
+
+NO SERVIDOR VPS:
+----------------
+
+1. Pull da imagem
+   $ docker pull mayacrm/lidfe-3d-api:latest
+
+2. Deploy
+   $ cd /opt/human-body-3d-api
+   $ docker stack deploy -c docker-compose.yml lidfe-3d-api
+
+3. Verificar
+   $ docker service ps lidfe-3d-api_api
+   $ curl https://api.corpohumano3d.mayacrm.shop/api/v1/health
+
+📦 ALTERNATIVAS
+---------------
+
+Build Local (Rápido - apenas para testes):
+$ ./build-local.sh
+
+Atualizar em Produção:
+1. No Mac: ./build-multiarch.sh
+2. No VPS: docker service update --image mayacrm/lidfe-3d-api:latest lidfe-3d-api_api
+
+🐳 DOCKER-COMPOSE
+-----------------
+
+O docker-compose.yml já está configurado para usar:
+  image: mayacrm/lidfe-3d-api:latest
+
+Se quiser fazer build local, mude para:
+  build: .
+
+🔧 CONFIGURAÇÃO
+---------------
+
+.env.example -> .env
+- SUPABASE_DB_PASSWORD=sua_senha
+- SUPABASE_ANON_KEY=sua_key
+- DOCKER_REGISTRY=mayacrm (opcional)
+
+📚 DOCUMENTAÇÃO COMPLETA
+------------------------
+
+Veja README.md para:
+- Endpoints da API
+- Integração Flutter
+- Troubleshooting
+- Exemplos de uso
+
+═══════════════════════════════════════════════════════════════
+
+

@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # API de modelos 3D
+  api:
+    image: paxley/lidfe-3d-api:latest
+    # build: .  # Descomente para build local
+    container_name: lidfe-3d-api
+    environment:
+          - SPRING_PROFILES_ACTIVE=prod
+          - SPRING_DATASOURCE_URL=jdbc:postgresql://aws-1-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require
+          - SPRING_DATASOURCE_USERNAME=postgres.xradpyucukbqaulzhdab
+          - SPRING_DATASOURCE_PASSWORD=projetoLidfe
+          - APP_SUPABASE_URL=https://xradpyucukbqaulzhdab.supabase.co
+          - APP_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyYWRweXVjdWticWF1bHpoZGFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAyOTc0NjAsImV4cCI6MjA3NTg3MzQ2MH0.8hX7BCbfls9DczmZz2Mcz01Go09ngBzOeCUp-zVmSbI
+          - JAVA_OPTS=-Xms512m -Xmx2g
+    volumes:
+      - ./storage:/app/storage
+    networks:
+      - network_public
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    restart: unless-stopped
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        # Habilitar Traefik
+        - "traefik.enable=true"
+        
+        # Configuração HTTP (redirecionar para HTTPS)
+        - "traefik.http.routers.lidfe-3d-api-http.rule=Host(`api.corpohumano3d.mayacrm.shop`)"
+        - "traefik.http.routers.lidfe-3d-api-http.entrypoints=web"
+        - "traefik.http.routers.lidfe-3d-api-http.middlewares=redirect-to-https"
+        
+        # Configuração HTTPS
+        - "traefik.http.routers.lidfe-3d-api.rule=Host(`api.corpohumano3d.mayacrm.shop`)"
+        - "traefik.http.routers.lidfe-3d-api.entrypoints=websecure"
+        - "traefik.http.routers.lidfe-3d-api.tls.certresolver=letsencryptresolver"
+        - "traefik.http.routers.lidfe-3d-api.priority=1"
+        
+        # Configuração do serviço
+        - "traefik.http.services.lidfe-3d-api.loadbalancer.server.port=8080"
+        
+        # Middleware de redirect para HTTPS
+        - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+        - "traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true"
+        
+        # CORS Headers (se necessário)
+        - "traefik.http.middlewares.lidfe-3d-api-cors.headers.accesscontrolallowmethods=GET,POST,PUT,DELETE,OPTIONS"
+        - "traefik.http.middlewares.lidfe-3d-api-cors.headers.accesscontrolalloworiginlist=https://lidfe.mayacrm.shop,http://localhost:*"
+        - "traefik.http.middlewares.lidfe-3d-api-cors.headers.accesscontrolallowheaders=*"
+        - "traefik.http.middlewares.lidfe-3d-api-cors.headers.accesscontrolmaxage=100"
+        - "traefik.http.middlewares.lidfe-3d-api-cors.headers.addvaryheader=true"
+
+networks:
+  network_public:
+    external: true
+
